@@ -1,0 +1,13 @@
+# Ignora el directorio de trabajo de terraform (donde están los providers y módulos)
+.terraform/
+
+# Ignora los archivos de estado local (¡CRÍTICO!)
+*.tfstate
+*.tfstate.*
+
+# Ignora las variables sensibles (donde pones tus passwords/keys)
+*.tfvars
+*.tfvars.json
+
+# Ignora archivos de log y crash
+crash.log
