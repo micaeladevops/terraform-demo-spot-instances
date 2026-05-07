@@ -97,7 +97,7 @@ resource "aws_sns_topic_policy" "eventbridge_publish" {
   })
 }
 
-# --- EVENTBRIDGE SCHEDULE: Lambda 2 cada 5 minutos ---
+# --- EVENTBRIDGE SCHEDULE: Lambda 2 cada minuto ---
 resource "aws_scheduler_schedule" "restorer" {
   name       = "${var.project_name}-restorer-schedule"
   group_name = "default"
@@ -106,7 +106,7 @@ resource "aws_scheduler_schedule" "restorer" {
     mode = "OFF"
   }
 
-  schedule_expression = "rate(5 minutes)"
+  schedule_expression = "rate(1 minute)"
 
   target {
     arn      = aws_lambda_function.restorer.arn

@@ -27,16 +27,3 @@ output "lambda_restorer_name" {
   description = "Lambda 2 - Restorer name"
   value       = aws_lambda_function.restorer.function_name
 }
-
-output "test_command" {
-  description = "Comando para simular un Spot interruption warning en la demo"
-  value       = <<-EOT
-    # Reemplaza INSTANCE_ID con una instancia Spot del cluster
-    aws events put-events --entries '[{
-      "Source": "custom.testing",
-      "DetailType": "EC2 Spot Instance Interruption Warning",
-      "Detail": "{\"instance-id\": \"INSTANCE_ID\", \"instance-action\": \"terminate\"}",
-      "Resources": []
-    }]' --region ${var.aws_region}
-  EOT
-}

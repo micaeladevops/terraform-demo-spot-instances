@@ -139,7 +139,15 @@ resource "aws_iam_role_policy" "lambda_restorer_policy" {
       {
         Effect = "Allow"
         Action = [
-          "dynamodb:GetItem"
+          "ec2:GetSpotPlacementScores"
+        ]
+        Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "dynamodb:GetItem",
+          "dynamodb:DeleteItem"
         ]
         Resource = aws_dynamodb_table.spot_warnings.arn
       }

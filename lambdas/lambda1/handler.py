@@ -101,12 +101,17 @@ def drain_spot_instance(instance_id):
 def lambda_handler(event, context):
     try:
         logger.debug("Full event: %s", json.dumps(event))
-        line = event['Records'][0]['Sns']['Message']
-
-        if isinstance(line, str):
-            message = json.loads(line)
+        
+        # Detectar si el evento viene de SNS o es directo de EventBridge/Test
+        if 'Records' in event:
+            line = event['Records'][0]['Sns']['Message']
+            if isinstance(line, str):
+                message = json.loads(line)
+            else:
+                message = line
         else:
-            message = line
+            # Si no hay Records, asumimos que es el mensaje directo (útil para pruebas)
+            message = event
 
         logger.debug("Parsed message: %s", json.dumps(message))
 
@@ -115,9 +120,17 @@ def lambda_handler(event, context):
             instance_id = message['detail']['instance-id']
         elif 'instance-id' in message:
             instance_id = message['instance-id']
+        elif 'instance_id' in message:
+            instance_id = message['instance_id']
+        elif 'instanceId' in message:
+            instance_id = message['instanceId']
 
         if not instance_id:
-            raise ValueError("No se encontro instance-id en el mensaje")
+            logger.error("No se encontro instance-id en el mensaje. Message: %s", json.dumps(message))
+            return {
+                'statusCode': 400,
+                'body': 'Error: instance-id es requerido en el mensaje'
+            }
 
         logger.info(f"Warning recibido para instancia: {instance_id}")
 

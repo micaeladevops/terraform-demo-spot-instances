@@ -30,8 +30,15 @@ resource "aws_launch_template" "ecs_ec2" {
   # Registra la instancia en el cluster ECS automaticamente
   user_data = base64encode(<<-EOF
     #!/bin/bash
+    # Configuración de ECS
     echo ECS_CLUSTER=${aws_ecs_cluster.main.name} >> /etc/ecs/ecs.config
     echo ECS_ENABLE_SPOT_INSTANCE_DRAINING=true >> /etc/ecs/ecs.config
+    
+    # Instalación del sitio web choto
+    yum install -y httpd
+    systemctl start httpd
+    systemctl enable httpd
+    echo "<h1>SITIO SPOT UNICO</h1><p>Atendido por ECS Instance: $(curl -s http://169.254.169.254/latest/meta-data/instance-id)</p>" > /var/www/html/index.html
   EOF
   )
 
@@ -50,7 +57,7 @@ resource "aws_launch_template" "ecs_ec2" {
 # --- AUTO SCALING GROUP MIXED (80% Spot / 20% On-Demand) ---
 resource "aws_autoscaling_group" "mixed" {
   name                = "${var.project_name}-asg-mixed"
-  min_size            = 1
+  min_size            = 2
   max_size            = 4
   desired_capacity    = 2
   vpc_zone_identifier = aws_subnet.private[*].id
