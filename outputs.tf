@@ -3,6 +3,8 @@ output "ecs_cluster_name" {
   value       = aws_ecs_cluster.main.name
 }
 
+
+
 output "asg_name" {
   description = "Auto Scaling Group name"
   value       = aws_autoscaling_group.mixed.name
